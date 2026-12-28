@@ -35,6 +35,25 @@ jobs:
             exit 1
           }
 
+      - name: Set include paths (Shared.h + WDK headers)
+        shell: pwsh
+        run: |
+          $wdkRoot = "${{ env.WDK_ROOT }}"
+          # Find the WDK include directory containing ntddk.h
+          $ntddk = Get-ChildItem -Path $wdkRoot -Filter "ntddk.h" -Recurse | Select-Object -First 1
+          if ($ntddk) {
+            $incDir = Split-Path -Parent $ntddk.DirectoryName
+            Write-Host "WDK include dir: $incDir"
+          } else {
+            Write-Host "::error::Could not locate ntddk.h in WDK package"
+            exit 1
+          }
+          # CL.exe reads the INCLUDE env var for #include search paths
+          $sharedDir = "${{ github.workspace }}\HelloDriver"
+          $includePaths = "$sharedDir;$incDir"
+          echo "INCLUDE=$includePaths" >> $env:GITHUB_ENV
+          Write-Host "INCLUDE=$includePaths"
+
       - name: Add MSBuild to PATH
         uses: microsoft/setup-msbuild@v1.0.2
 
