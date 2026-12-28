@@ -57,9 +57,5 @@ jobs:
         uses: microsoft/setup-msbuild@v1.0.2
 
       - name: Build solution
-        shell: pwsh
         run: |
-          $wdkInc = "${{ env.WDK_INC_DIR }}"
-          $sharedDir = "${{ github.workspace }}\HelloDriver"
-          $inc = "$sharedDir;$wdkInc"
-          msbuild ${{ env.Solution_Path }} -p:Configuration=${{ env.Configuration }} -p:Platform=${{ env.Platform }} -p:WDKRoot="${{ env.WDK_BUILD_ROOT }}" -p:AdditionalIncludeDirectories="$inc"
+          msbuild ${{ env.Solution_Path }} -p:Configuration=${{ env.Configuration }} -p:Platform=${{ env.Platform }} -p:WDKRoot="${{ env.WDK_BUILD_ROOT }}"
