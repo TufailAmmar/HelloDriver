@@ -59,3 +59,16 @@ jobs:
       - name: Build solution
         run: |
           msbuild ${{ env.Solution_Path }} -p:Configuration=${{ env.Configuration }} -p:Platform=${{ env.Platform }} -p:WDKRoot="${{ env.WDK_BUILD_ROOT }}"
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: driver-build-x64-release
+          path: |
+            x64/Release/HelloClient.exe
+            x64/Release/HelloClient.pdb
+            x64/Release/HelloClient.lib
+            x64/Release/HelloDriver.sys
+            x64/Release/HelloDriver.pdb
+            x64/Release/HelloDriver.inf
+          if-no-files-found: warn
