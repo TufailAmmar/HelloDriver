@@ -6,6 +6,7 @@ x64/Debug/
 x64/Release/
 */Debug/
 */Release/
+.wdk/
 
 # Visual Studio user-specific files
 *.user

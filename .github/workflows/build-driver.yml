@@ -16,12 +16,19 @@ jobs:
       - name: Check out repository code
         uses: actions/checkout@v3
 
-      - name: Install WDK via NuGet
+      - name: Install Windows Driver Kit (WDK)
+        shell: pwsh
         run: |
-          nuget install Microsoft.WindowsDriverKit -OutputDirectory .wdk -ExcludeVersion
+          nuget install Microsoft.Windows.WDK.x64 -Version 10.0.28000.3231 -OutputDirectory .wdk -ExcludeVersion
+          $wdkDir = Get-ChildItem -Path .wdk -Filter "Microsoft.Windows.WDK.x64.*" | Select-Object -First 1
+          if ($wdkDir) {
+            echo "WDK_ROOT=$($wdkDir.FullName)" >> $env:GITHUB_ENV
+            Write-Host "WDK_ROOT=$($wdkDir.FullName)"
+          } else {
+            Write-Host "::error::WDK package directory not found after install"
+            exit 1
+          }
 
       - name: Build solution
         run: |
-          msbuild ${{ env.Solution_Path }} -p:Configuration=${{ env.Configuration }} -p:Platform:${{ env.Platform }}
-        env:
-          WDKRoot: ${{ github.workspace }}\.wdk
+          msbuild ${{ env.Solution_Path }} -p:Configuration=${{ env.Configuration }} -p:Platform:${{ env.Platform }} -p:WDKRoot=${{ env.WDK_ROOT }}
