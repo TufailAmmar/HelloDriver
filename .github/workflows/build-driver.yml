@@ -7,23 +7,21 @@ on:
 
 jobs:
   build:
-    strategy:
-      matrix:
-        configuration: [Release]
-        platform: [x64]
     runs-on: windows-2025-vs2026
     env:
       Solution_Path: HelloDriver.slnx
+      Configuration: Release
+      Platform: x64
     steps:
       - name: Check out repository code
         uses: actions/checkout@v3
 
-      - name: Add MSBuild to PATH
-        uses: microsoft/setup-msbuild@v1.0.2
+      - name: Install WDK via NuGet
+        run: |
+          nuget install Microsoft.WindowsDriverKit -OutputDirectory .wdk -ExcludeVersion
 
       - name: Build solution
         run: |
-          msbuild ${{ env.Solution_Path }} -p:Configuration:${{ env.Configuration }} -p:Platform:${{ env.Platform }}
+          msbuild ${{ env.Solution_Path }} -p:Configuration=${{ env.Configuration }} -p:Platform:${{ env.Platform }}
         env:
-          Configuration: ${{ matrix.configuration }}
-          Platform: ${{ matrix.platform }}
+          WDKRoot: ${{ github.workspace }}\.wdk
