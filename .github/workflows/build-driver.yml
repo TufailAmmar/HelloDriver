@@ -65,6 +65,19 @@ jobs:
         run: |
           Get-ChildItem -Recurse -Include *.sys,*.inf,*.cat | Where-Object { $_.FullName -notmatch '\\.wdk\\' } | ForEach-Object { Write-Host "FOUND: $($_.FullName)" }
 
+      - name: Link HelloDriver.sys
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsPath = & $vswhere -latest -property installationPath
+          $linkExe = Get-ChildItem -Path "$vsPath\VC\Tools\MSVC" -Filter "link.exe" -Recurse | Where-Object { $_.FullName -match "Hostx64\\x64\\link\.exe$" } | Select-Object -First 1 -ExpandProperty FullName
+          $wdkLibDir = Get-ChildItem -Path "${{ env.WDK_BUILD_ROOT }}\Lib" -Filter "ntoskrnl.lib" -Recurse | Where-Object { $_.FullName -match "\\km\\x64\\" } | Select-Object -First 1 -ExpandProperty DirectoryName
+          if (-not $linkExe) { Write-Host "::error::link.exe not found"; exit 1 }
+          if (-not $wdkLibDir) { Write-Host "::error::WDK km\x64 lib dir not found"; exit 1 }
+          Write-Host "LINK=$linkExe"
+          Write-Host "WDK_LIB=$wdkLibDir"
+          & $linkExe /DRIVER /SUBSYSTEM:NATIVE /ENTRY:DriverEntry /NODEFAULTLIB /OUT:"x64\Release\HelloDriver.sys" /LIBPATH:"$wdkLibDir" ntoskrnl.lib hal.lib BufferOverflowK.lib "x64\Release\Driver.obj"
+
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
