@@ -72,17 +72,20 @@ jobs:
           $vsPath = & $vswhere -latest -property installationPath
           $linkExe = Get-ChildItem -Path "$vsPath\VC\Tools\MSVC" -Filter "link.exe" -Recurse | Where-Object { $_.FullName -match "Hostx64\\x64\\link\.exe$" } | Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
           $wdkLibDir = Get-ChildItem -Path "${{ env.WDK_BUILD_ROOT }}\Lib" -Filter "ntoskrnl.lib" -Recurse | Where-Object { $_.FullName -match "\\km\\x64\\" } | Select-Object -First 1 -ExpandProperty DirectoryName
-          $driverObj = Get-ChildItem -Path . -Filter "Driver.obj" -Recurse | Select-Object -First 1 -ExpandProperty FullName
+          $driverObj = Get-ChildItem -Path . -Filter "Driver.obj" -Recurse | Select-Object -First 1
 
           if (-not $linkExe) { Write-Host "::error::link.exe not found"; exit 1 }
           if (-not $wdkLibDir) { Write-Host "::error::WDK km\x64 lib dir not found"; exit 1 }
           if (-not $driverObj) { Write-Host "::error::Driver.obj not found anywhere in workspace"; exit 1 }
 
+          $allObjs = Get-ChildItem -Path $driverObj.DirectoryName -Filter "*.obj" | Select-Object -ExpandProperty FullName
+          Write-Host "Linking objects: $($allObjs -join ', ')"
+
           New-Item -ItemType Directory -Force -Path "x64\Release" | Out-Null
           Write-Host "LINK=$linkExe"
           Write-Host "WDK_LIB=$wdkLibDir"
           Write-Host "DRIVER_OBJ=$driverObj"
-          & $linkExe /DRIVER /SUBSYSTEM:NATIVE /ENTRY:DriverEntry /NODEFAULTLIB /OUT:"x64\Release\HelloDriver.sys" /LIBPATH:"$wdkLibDir" ntoskrnl.lib hal.lib BufferOverflowK.lib "$driverObj"
+          & $linkExe /DRIVER /SUBSYSTEM:NATIVE /ENTRY:DriverEntry /NODEFAULTLIB /OUT:"x64\Release\HelloDriver.sys" /LIBPATH:"$wdkLibDir" ntoskrnl.lib hal.lib BufferOverflowK.lib $allObjs
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
