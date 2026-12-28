@@ -118,6 +118,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Driver.c" />
+    <ClCompile Include="RegistryFilter.c" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Shared.h" />
