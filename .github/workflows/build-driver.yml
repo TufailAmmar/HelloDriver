@@ -13,7 +13,7 @@ jobs:
         platform: [x64]
     runs-on: windows-2025-vs2026
     env:
-      Solution_Path: path\to\driver\solution.sln
+      Solution_Path: HelloDriver.slnx
     steps:
       - name: Check out repository code
         uses: actions/checkout@v3

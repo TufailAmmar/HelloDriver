@@ -1,0 +1,32 @@
+# Visual Studio / MSBuild build artifacts
+x64/
+Debug/
+Release/
+x64/Debug/
+x64/Release/
+*/Debug/
+*/Release/
+
+# Visual Studio user-specific files
+*.user
+*.userfilter
+*.suo
+*.sdf
+*.opendb
+*.opensdf
+
+# Intermediate files
+*.tlog
+*.lastbuildstate
+*.log
+*.idb
+*.pdb
+*.obj
+*.exe
+*.dll
+*.lib
+*.exp
+
+# OS
+.DS_Store
+Thumbs.db
