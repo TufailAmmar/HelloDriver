@@ -61,8 +61,5 @@ jobs:
         run: |
           $wdkInc = "${{ env.WDK_INC_DIR }}"
           $sharedDir = "${{ github.workspace }}\HelloDriver"
-          msbuild ${{ env.Solution_Path }} `
-            -p:Configuration=${{ env.Configuration }} `
-            -p:Platform=${{ env.Platform }} `
-            -p:WDKRoot=${{ env.WDK_BUILD_ROOT }} `
-            -p:AdditionalIncludeDirectories="$sharedDir;$wdkInc"
+          $inc = "$sharedDir;$wdkInc"
+          msbuild ${{ env.Solution_Path }} -p:Configuration=${{ env.Configuration }} -p:Platform=${{ env.Platform }} -p:WDKRoot="${{ env.WDK_BUILD_ROOT }}" -p:AdditionalIncludeDirectories="$inc"
