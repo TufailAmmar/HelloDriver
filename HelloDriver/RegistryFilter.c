@@ -1,7 +1,7 @@
 #include <ntddk.h>
 
-// Registry filter callback registration handle
-static PVOID g_RegistryCookie = NULL;
+// Registry filter callback registration cookie
+static LARGE_INTEGER g_RegistryCookie = { 0 };
 
 // Registry notification callback
 NTSTATUS RegistryCallback(
@@ -27,7 +27,7 @@ NTSTATUS RegisterRegistryFilter(PDRIVER_OBJECT DriverObject)
     );
 
     if (!NT_SUCCESS(status)) {
-        g_RegistryCookie = NULL;
+        g_RegistryCookie.QuadPart = 0;
     }
 
     return status;
@@ -35,8 +35,8 @@ NTSTATUS RegisterRegistryFilter(PDRIVER_OBJECT DriverObject)
 
 VOID UnregisterRegistryFilter()
 {
-    if (g_RegistryCookie) {
+    if (g_RegistryCookie.QuadPart != 0) {
         CmUnRegisterCallback(g_RegistryCookie);
-        g_RegistryCookie = NULL;
+        g_RegistryCookie.QuadPart = 0;
     }
 }
