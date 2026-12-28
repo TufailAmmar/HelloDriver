@@ -125,5 +125,6 @@
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
+    <Import Project="$(WDKRoot)\Build\KMDF\KMDF.targets" Condition="Exists('$(WDKRoot)\Build\KMDF\KMDF.targets')" />
   </ImportGroup>
 </Project>
