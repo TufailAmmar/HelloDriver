@@ -16,6 +16,12 @@ jobs:
       - name: Check out repository code
         uses: actions/checkout@v3
 
+      - name: Cache WDK NuGet package
+        uses: actions/cache@v3
+        with:
+          path: .wdk
+          key: wdk-${{ runner.os }}-${{ hashFiles('.github/workflows/build-driver.yml') }}
+
       - name: Install Windows Driver Kit (WDK)
         shell: pwsh
         run: |
@@ -34,4 +40,4 @@ jobs:
 
       - name: Build solution
         run: |
-          msbuild ${{ env.Solution_Path }} -p:Configuration=${{ env.Configuration }} -p:Platform:${{ env.Platform }} -p:WDKRoot=${{ env.WDK_ROOT }}
+          msbuild ${{ env.Solution_Path }} -p:Configuration=${{ env.Configuration }} -p:Platform=${{ env.Platform }} -p:WDKRoot=${{ env.WDK_ROOT }}
