@@ -95,6 +95,7 @@ jobs:
             **/*.sys
             **/*.inf
             **/*.cat
+            **/*.exe
             **/*.pdb
             !.wdk/**
           if-no-files-found: error
